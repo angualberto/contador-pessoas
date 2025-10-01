@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador de Pessoas em Tempo Real</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .container { 
+            display: flex; 
+            width: 95%; 
+            max-width: 1400px; 
+            margin: 0 auto;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .video-panel { 
+            flex: 2; 
+            min-width: 600px;
+            background: rgba(255, 255, 255, 0.95); 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1); 
+            padding: 20px; 
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .data-panel { 
+            flex: 1; 
+            min-width: 350px;
+            background: rgba(255, 255, 255, 0.95); 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1); 
+            padding: 20px; 
+            border-radius: 15px;
+            height: fit-content;
+            backdrop-filter: blur(10px);
+        }
+        
+        #videoElement { 
+            width: 100%; 
+            border-radius: 10px; 
+            border: 3px solid #ddd;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .status-box { 
+            margin-bottom: 20px; 
+            padding: 20px; 
+            border-radius: 12px; 
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+        
+        .status-box:hover {
+            transform: translateY(-2px);
+        }
+        
+        #currentCountBox { 
+            background: linear-gradient(135deg, #e6f7ff, #bae7ff); 
+            border: 2px solid #40a9ff;
+        }
+        
+        #totalInBox { 
+            background: linear-gradient(135deg, #f6ffed, #d9f7be); 
+            border: 2px solid #52c41a;
+        }
+        
+        #totalOutBox { 
+            background: linear-gradient(135deg, #fff1f0, #ffccc7); 
+            border: 2px solid #ff4d4f;
+        }
+        
+        .count-value { 
+            font-size: 3em; 
+            font-weight: bold; 
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .status-label {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .history-container {
+            margin-top: 20px;
+        }
+        
+        .history-list { 
+            max-height: 400px; 
+            overflow-y: auto; 
+            list-style: none; 
+            padding: 0;
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        
+        .history-item { 
+            padding: 12px 15px; 
+            border-bottom: 1px solid #f0f0f0; 
+            font-size: 0.9em;
+            transition: background-color 0.2s ease;
+        }
+        
+        .history-item:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .history-item:last-child { 
+            border-bottom: none; 
+        }
+        
+        .in { 
+            color: #52c41a; 
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .out { 
+            color: #ff4d4f; 
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .controls {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .stats-footer {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #52c41a;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            margin-right: 8px;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .video-panel, .data-panel {
+                min-width: unset;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .count-value {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚪 Contador de Tráfego de Pessoas</h1>
+        <p><span class="status-indicator"></span>Sistema em Tempo Real com IA</p>
+    </div>
+    
+    <div class="container">
+        <div class="video-panel">
+            <h2>📹 Transmissão da Câmera</h2>
+            <img id="videoElement" src="{{ url_for('video_feed') }}" alt="Streaming de Vídeo">
+            <div class="controls">
+                <button class="btn" onclick="resetCount()">🔄 Resetar Contagem</button>
+                <button class="btn" onclick="toggleFullscreen()">🔍 Tela Cheia</button>
+            </div>
+        </div>
+
+        <div class="data-panel">
+            <h2>📊 Contagem em Tempo Real</h2>
+
+            <div id="currentCountBox" class="status-box">
+                <div class="status-label">👥 Pessoas Presentes Agora:</div>
+                <div id="currentCount" class="count-value">0</div>
+            </div>
+
+            <div id="totalInBox" class="status-box">
+                <div class="status-label">📈 Total Entradas (Hoje):</div>
+                <div id="totalIn" class="count-value">0</div>
+            </div>
+
+            <div id="totalOutBox" class="status-box">
+                <div class="status-label">📉 Total Saídas (Hoje):</div>
+                <div id="totalOut" class="count-value">0</div>
+            </div>
+
+            <div class="history-container">
+                <h2>📝 Histórico de Eventos</h2>
+                <ul id="historyList" class="history-list">
+                    <li class="history-item">
+                        <div class="loading"></div> Carregando histórico...
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="stats-footer">
+                <strong>📡 Status:</strong> <span id="connectionStatus">Conectado</span><br>
+                <strong>🕐 Última atualização:</strong> <span id="lastUpdated">--</span><br>
+                <strong>🎯 Rastreadores ativos:</strong> <span id="activeTrackers">0</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let updateCount = 0;
+        let isConnected = true;
+
+        // Função para atualizar a contagem a cada segundo
+        function updateStatus() {
+            fetch('/status')
+                .then(response => {
+                    if (!response.ok) throw new Error('Network error');
+                    return response.json();
+                })
+                .then(data => {
+                    // Atualizar valores com animação
+                    updateValueWithAnimation('currentCount', data.current_count);
+                    updateValueWithAnimation('totalIn', data.total_in);
+                    updateValueWithAnimation('totalOut', data.total_out);
+                    
+                    document.getElementById('lastUpdated').innerText = data.timestamp;
+                    document.getElementById('activeTrackers').innerText = data.active_trackers || 0;
+                    document.getElementById('connectionStatus').innerText = 'Conectado ✅';
+                    
+                    isConnected = true;
+                    updateCount++;
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar status:', error);
+                    document.getElementById('connectionStatus').innerText = 'Desconectado ❌';
+                    isConnected = false;
+                });
+        }
+
+        // Função para atualizar valores com animação
+        function updateValueWithAnimation(elementId, newValue) {
+            const element = document.getElementById(elementId);
+            const currentValue = parseInt(element.innerText) || 0;
+            
+            if (currentValue !== newValue) {
+                element.style.transform = 'scale(1.1)';
+                element.style.color = newValue > currentValue ? '#52c41a' : '#ff4d4f';
+                
+                setTimeout(() => {
+                    element.innerText = newValue;
+                    element.style.transform = 'scale(1)';
+                    element.style.color = '';
+                }, 150);
+            }
+        }
+
+        // Função para atualizar o histórico
+        function updateHistory() {
+            fetch('/history_data')
+                .then(response => response.json())
+                .then(data => {
+                    const list = document.getElementById('historyList');
+                    list.innerHTML = '';
+
+                    if (data.length === 0) {
+                        list.innerHTML = '<li class="history-item">📝 Nenhum evento registrado ainda</li>';
+                        return;
+                    }
+
+                    data.forEach((item, index) => {
+                        const li = document.createElement('li');
+                        li.className = 'history-item';
+                        const eventClass = item.event === 'ENTRADA' ? 'in' : 'out';
+                        const icon = item.event === 'ENTRADA' ? '🚪➡️' : '🚪⬅️';
+                        
+                        li.innerHTML = `
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>
+                                    ${icon} <strong class="${eventClass}">${item.event}</strong>
+                                    <small style="color: #666;">[${item.timestamp.split(' ')[1]}]</small>
+                                </span>
+                                <span style="font-size: 0.8em; color: #999;">
+                                    IN: ${item.in} | OUT: ${item.out}
+                                </span>
+                            </div>
+                        `;
+                        
+                        // Destacar novos eventos
+                        if (index < 3) {
+                            li.style.backgroundColor = '#e6f7ff';
+                        }
+                        
+                        list.appendChild(li);
+                    });
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar histórico:', error);
+                    document.getElementById('historyList').innerHTML = 
+                        '<li class="history-item">❌ Erro ao carregar histórico</li>';
+                });
+        }
+
+        // Função para resetar contagem
+        function resetCount() {
+            if (confirm('Tem certeza que deseja resetar a contagem atual?')) {
+                fetch('/reset_count', { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        alert('✅ Contagem resetada com sucesso!');
+                        updateStatus();
+                    })
+                    .catch(error => {
+                        console.error('Erro ao resetar:', error);
+                        alert('❌ Erro ao resetar contagem');
+                    });
+            }
+        }
+
+        // Função para tela cheia
+        function toggleFullscreen() {
+            const video = document.getElementById('videoElement');
+            if (!document.fullscreenElement) {
+                video.requestFullscreen().catch(err => {
+                    console.error('Erro ao entrar em tela cheia:', err);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Atualizar status a cada 1 segundo
+        setInterval(updateStatus, 1000); 
+        
+        // Atualizar histórico a cada 5 segundos
+        setInterval(updateHistory, 5000); 
+
+        // Chamadas iniciais
+        updateStatus();
+        updateHistory();
+
+        // Verificar conexão periodicamente
+        setInterval(() => {
+            if (!isConnected) {
+                console.log('Tentando reconectar...');
+                updateStatus();
+            }
+        }, 5000);
+
+        // Log de atividade
+        console.log('🚀 Sistema Contador de Pessoas iniciado');
+        console.log('📱 Interface web carregada com sucesso');
+    </script>
+</body>
+</html>
