@@ -1,17 +1,17 @@
-# 🚪 Sistema Contador de Pessoas em Tempo Real
+# Sistema Contador de Pessoas em Tempo Real
 
 Sistema completo de contagem de tráfego de pessoas usando visão computacional e interface web em tempo real.
 
-## 🎯 Características
+##  Características
 
 - **📹 Streaming de Vídeo em Tempo Real**: Interface web com vídeo ao vivo
-- **🧠 Detecção Inteligente**: Rastreamento de pessoas usando OpenCV
-- **📊 Contagem Automática**: Entrada/saída baseada em linha virtual
-- **💾 Banco de Dados**: Histórico completo em SQLite
-- **📱 Interface Responsiva**: Design moderno e adaptável
-- **⚡ Tempo Real**: Atualizações instantâneas via AJAX
+- ** Detecção Inteligente**: Rastreamento de pessoas usando OpenCV
+- ** Contagem Automática**: Entrada/saída baseada em linha virtual
+- **Banco de Dados**: Histórico completo em SQLite
+- ** Interface Responsiva**: Design moderno e adaptável
+- ** Tempo Real**: Atualizações instantâneas via AJAX
 
-## 🚀 Como Executar
+##  Como Executar
 
 ### Opção 1: Instalador Automático (Recomendado)
 ```bash
@@ -53,9 +53,9 @@ pip install numpy opencv-python Flask
 conda install flask opencv numpy
 ```
 
-## 🔧 Solução de Problemas
+##  Solução de Problemas
 
-### ❌ Erro NumPy/OpenCV Compatibility
+### Erro NumPy/OpenCV Compatibility
 **Problema**: `_ARRAY_API not found` ou `numpy.core.multiarray failed to import`
 
 **Causa**: Incompatibilidade entre NumPy 2.x e OpenCV compilado para NumPy 1.x
@@ -123,26 +123,26 @@ Se encontrar erros como "Cannot import 'setuptools.build_meta'":
    - **Histórico** de todos os eventos
    - **Controles** para resetar e tela cheia
 
-## 📊 Funcionalidades
+##  Funcionalidades
 
 ### Backend (Python + Flask + OpenCV)
-- ✅ Detecção de pessoas via Haar Cascades
-- ✅ Rastreamento básico por ID
-- ✅ Lógica de contagem bidirecional
-- ✅ Banco SQLite para persistência
-- ✅ API REST para dados em tempo real
-- ✅ Streaming MJPEG para vídeo
-- ✅ Compatibilidade Python 3.6-3.13
+- Detecção de pessoas via Haar Cascades
+- Rastreamento básico por ID
+-  Lógica de contagem bidirecional
+- Banco SQLite para persistência
+-  API REST para dados em tempo real
+-  Streaming MJPEG para vídeo
+-  Compatibilidade Python 3.6-3.13
 
 ### Frontend (HTML + CSS + JavaScript)
-- ✅ Interface moderna e responsiva
-- ✅ Atualizações AJAX em tempo real
-- ✅ Histórico visual de eventos
-- ✅ Controles interativos
-- ✅ Animações e feedback visual
-- ✅ Suporte mobile
+- Interface moderna e responsiva
+-  Atualizações AJAX em tempo real
+-  Histórico visual de eventos
+- Controles interativos
+-  Animações e feedback visual
+-  Suporte mobile
 
-## 🔧 Configuração
+##  Configuração
 
 ### Ajustar Linha de Contagem
 No arquivo `app.py`, modifique:
@@ -160,7 +160,7 @@ MIN_MOVEMENT_THRESHOLD = 50  # Distância mínima para contagem
 cap = cv2.VideoCapture(0)  # 0 = câmera padrão, 1 = segunda câmera
 ```
 
-## 📁 Estrutura dos Arquivos
+##  Estrutura dos Arquivos
 ```
 contador_pessoas/
 ├── app.py                 # Aplicação principal Flask + OpenCV
@@ -173,7 +173,7 @@ contador_pessoas/
 └── venv/               # Ambiente virtual (opcional)
 ```
 
-## 📋 Requisitos do Sistema
+##  Requisitos do Sistema
 
 - **Python**: 3.6 ou superior (testado até 3.13)
 - **Câmera**: Webcam USB ou câmera integrada
@@ -181,7 +181,7 @@ contador_pessoas/
 - **Memória**: Mínimo 2GB RAM
 - **Navegador**: Chrome, Firefox, Safari ou Edge
 
-## 🆘 Suporte
+##  Suporte
 
 Se encontrar problemas:
 
